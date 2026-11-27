@@ -31,6 +31,17 @@ Claude Code 设置了 `CLAUDE_CONFIG_DIR` 时，脚本使用该目录下的 `ski
 
 已有克隆时，可先将本地检出更新到需要的版本，再从仓库根目录运行 `bash scripts/install-skills.sh`。只装其中一个时使用 `bash scripts/install-skills.sh codex` 或 `bash scripts/install-skills.sh claude`。
 
+## 协同开发时同步规范
+
+已有旧版 Skill 的同事先重新执行一次上面的安装命令。之后 Codex 和 Claude Code 每个开发、评审或发版任务首次使用 Skill 时，会运行相应的同步命令，读取共享仓库最新 `main`。有更新时刷新当前工具的副本，内容一致时直接使用已安装版本。可以根据末尾输出的 Git 提交号核对版本。
+
+手动同步也可以使用下面的命令。私有仓库使用现有的 GitHub CLI 登录或 SSH 权限。连接或认证失败时，脚本返回失败并保留本地规范。
+
+```bash
+bash "$HOME/.agents/skills/saichi-development/scripts/sync.sh" codex
+bash "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/saichi-development/scripts/sync.sh" claude
+```
+
 ## 按任务查规范
 
 | 任务 | 对应规范 |

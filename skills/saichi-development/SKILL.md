@@ -5,6 +5,7 @@ description: 在赛齿 ERP、Gateway 和各工作台实现或评审代码、设�
 
 # 赛齿开发规范
 
+- 每个开发、评审或发版任务首次使用本 Skill 时，先用 Bash 运行与本文件同目录下的 `scripts/sync.sh`，Codex 传 `codex`，Claude Code 传 `claude`。成功后重新读取已安装的 `SKILL.md` 和该任务的规范。同步失败时明确告知用户当前读取的是本地版本，按项目规定处理依赖最新规范的操作。
 - 开工先读目标仓库的 `AGENTS.md` 及其引用，确认业务归属、验收目标和现有实现。现有技术栈、跨仓契约及发布门禁按对应仓库执行。
 - 代码设计、Go、React、HTTP 接口与测试，读取[开发与验证](references/development.md)。
 - 角色、菜单、受限 API、数据范围、组织映射或凭证，读取[子系统 RBAC](references/authorization.md)。按其中的入口核对 ERP、Gateway 与目标服务。
