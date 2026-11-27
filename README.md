@@ -4,21 +4,23 @@
 
 ## 一键安装或更新
 
-准备 Git 和对此私有仓库有读取权限的 GitHub 账号。以下命令使用已配置的 GitHub SSH 密钥。在 macOS / Linux 的终端或 Windows 的 **Git Bash** 中整段执行。
+准备 Git、GitHub CLI 和对此私有仓库有读取权限的 GitHub 账号。首次使用先运行 `gh auth login`。在 macOS / Linux 的终端或 Windows 的 **Git Bash** 中整段执行。
 
 ```bash
 (
   set -e
   saichi_skill_tmp="$(mktemp -d)"
   trap 'rm -rf -- "$saichi_skill_tmp"' EXIT
-  git clone --depth 1 --branch main git@github.com:zhejiangsaichi/saichi-code-guidline.git "$saichi_skill_tmp/guidelines"
+  git -c 'credential.https://github.com.helper=' \
+    -c 'credential.https://github.com.helper=!gh auth git-credential' \
+    clone --depth 1 --branch main https://github.com/zhejiangsaichi/saichi-code-guidline.git "$saichi_skill_tmp/guidelines"
   bash "$saichi_skill_tmp/guidelines/scripts/install-skills.sh"
 )
 ```
 
 命令会克隆最新的 `main`，自动安装两份 Skill，并清理临时克隆。更新时重复执行即可。同名的独立安装会被保留，脚本会报告需要检查的路径。
 
-使用 HTTPS 时，将命令里的仓库地址换成 `https://github.com/zhejiangsaichi/saichi-code-guidline.git`。已安装 GitHub CLI 的成员可先执行 `gh auth login` 和 `gh auth setup-git`。认证成功后重新运行安装命令。
+已配置 GitHub SSH 的成员可以将上述三行 `git` 命令替换为 `git clone --depth 1 --branch main git@github.com:zhejiangsaichi/saichi-code-guidline.git "$saichi_skill_tmp/guidelines"`。
 
 | 工具 | 默认安装路径 | 在会话中调用 |
 | --- | --- | --- |
