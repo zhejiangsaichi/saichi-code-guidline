@@ -39,7 +39,7 @@ Claude Code 设置了 `CLAUDE_CONFIG_DIR` 时，脚本使用该目录下的 `ski
 | 加菜单、改角色、配置审批人或设置例外权限 | [子系统 RBAC](skills/saichi-development/references/authorization.md) |
 | 读取员工、组织或 ERP 业务数据 | [跨系统数据获取](skills/saichi-development/references/data-access.md) |
 | 写 SQL、迁移、缓存、上传或调度 | [数据库与持久化](skills/saichi-development/references/data.md) |
-| 合入 main、发布、回滚或清理任务分支 | [合入与发版](skills/saichi-development/references/release.md) |
+| 合入 main、GitHub Actions 自动交付、回滚或清理分支 | [合入与 CI/CD](skills/saichi-development/references/release.md) |
 
 交给 Agent 开发时写明业务场景、操作人和期望结果。验收时沿实际入口操作一次，核对结果保存、权限边界及失败反馈，同时查看 Agent 报告中实际运行的检查。子系统常规改动满足合入条件时可快进合入 `main`。合入已有 PR 后清理已合并且无人使用的任务分支。
 

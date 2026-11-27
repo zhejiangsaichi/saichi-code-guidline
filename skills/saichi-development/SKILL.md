@@ -10,6 +10,6 @@ description: 在赛齿 ERP、Gateway 和各工作台实现或评审代码、设�
 - 角色、菜单、受限 API、数据范围、组织映射或凭证，读取[子系统 RBAC](references/authorization.md)。按其中的入口核对 ERP、Gateway 与目标服务。
 - 读取员工、组织或 ERP 所属数据，先读[跨系统数据获取](references/data-access.md)，确认权威源和调用方式。
 - SQL、迁移、缓存、附件、导入或定时任务，读取[数据库与持久化](references/data.md)。
-- 合入主线、发布、回滚或清理分支，读取[合入与发版](references/release.md)。实际触发条件以目标仓库的工作流和发布手册为准。
+- 合入主线、镜像交付、回滚或清理分支，读取[合入与 CI/CD](references/release.md)。
 
 交付前核对 diff 与需求，运行目标仓库适用的验证。汇报实际跑过的检查、未验证项和有影响的兼容或部署事项。
