@@ -36,7 +36,8 @@ Claude Code 设置了 `CLAUDE_CONFIG_DIR` 时，脚本使用该目录下的 `ski
 | 任务 | 对应规范 |
 | --- | --- |
 | 写 Go 或 React、改接口、补测试 | [开发与验证](skills/saichi-development/references/development.md) |
-| 加菜单、改角色、配置审批人或设置例外权限 | [身份与授权](skills/saichi-development/references/authorization.md) |
+| 加菜单、改角色、配置审批人或设置例外权限 | [子系统 RBAC](skills/saichi-development/references/authorization.md) |
+| 读取员工、组织或 ERP 业务数据 | [跨系统数据获取](skills/saichi-development/references/data-access.md) |
 | 写 SQL、迁移、缓存、上传或调度 | [数据库与持久化](skills/saichi-development/references/data.md) |
 | 合入 main、发布、回滚或清理任务分支 | [合入与发版](skills/saichi-development/references/release.md) |
 
@@ -46,8 +47,6 @@ Claude Code 设置了 `CLAUDE_CONFIG_DIR` 时，脚本使用该目录下的 `ski
 
 在项目根 `AGENTS.md` 增加下列段落。Claude Code 用 `CLAUDE.md` 中的 `@AGENTS.md` 加载同一入口。保留已有的项目规则和 Claude 专用内容。
 
-> ## 赛齿共享开发规范
->
-> 进行开发、评审或发版前，检查当前工具是否已发现 `saichi-development`，或检查个人技能目录中的 `saichi-development/SKILL.md`。Codex 使用 `~/.agents/skills/`，Claude Code 使用 `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/`。缺失时执行 [saichi-code-guidline 的 README 安装命令](https://github.com/zhejiangsaichi/saichi-code-guidline#一键安装或更新)。随后读取 Skill 和当前任务对应的规范，同时执行本仓库的业务约束与发布门禁。
+> 开发、评审或发版前检查并使用 `saichi-development` Skill，缺失时按 [saichi-code-guidline 的 README.md](https://github.com/zhejiangsaichi/saichi-code-guidline#一键安装或更新) 安装。
 
 规范正文和 Skill 引用同一套 Markdown 文件。公共规则在此仓库更新，具体业务和部署口径由所属项目维护。
