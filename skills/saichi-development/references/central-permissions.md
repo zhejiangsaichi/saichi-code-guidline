@@ -66,3 +66,21 @@
 Gateway 对启用的工作台在转发业务 API 时将 ERP 授权签入 `workbench_business_permissions`，例如 `{"worklist:@read:sales_ops":["all"]}`。子系统继续执行员工身份、业务状态、本人或团队范围检查。财务入口委派仍要求 ERP 凭证权限，人事考勤只允许员工为本人提交，经营看板保留账号限制。ERP 未授予本动作返回 `403`，有效权限表缺失时受控接口返回 `503`。
 
 配置顺序和开关见 `saichi-gateway/docs/architecture/subsystem-rbac.md`。高管工作台待上线受保护业务接口后接入。基础工具待业务服务落地后接入。
+
+## 版本 2 新增权限
+
+财务、人事行政、运营和销售的程序用版本 2 登记清单。原权限码和授权继续有效，新增权限可在 ERP 对应工作台节点下分别授权。权限覆盖下表中的工作台接口。
+
+| ERP 权限树 | 权限码 | 受保护接口 |
+| --- | --- | --- |
+| 财务工作台 | `vouchers:@create:finance_ops` | `POST /api/v1/vouchers/create` |
+| 财务工作台 | `vouchers:@update_status:finance_ops` | `POST /api/v1/vouchers/status` |
+| 人事行政工作台 | `attendance:leave:@submit:manager_ops` | `POST /api/v1/attendance/my-leave-requests` |
+| 运营工作台 | `product:dashboard:@read:operation_ops` | `GET /api/v1/dashboards/product/table` |
+| 运营工作台 | `sales:dashboard:@read:operation_ops` | `GET /api/v1/dashboards/sales/table`、`GET /api/v1/dashboards/sales/overview` |
+| 销售工作台 | `worklist:@tick:sales_ops` | `POST /api/customers/worklist/tick` |
+| 销售工作台 | `worklist:@manage:sales_ops` | `GET /api/customers/worklist/items`、`POST /api/customers/worklist/item` |
+
+- 财务凭证查看、录入和状态变更可分别授予。工作台入口委派仍为凭证只读。处理台账上已有的凭证时，为该员工同时配置查看和状态变更。
+- 请假和清单勾选继续由工作台使用当前员工身份写入。运营看板仍使用 ERP 判定数据和金额范围。销售清单维护启用统一权限后由 ERP 配置，切换上线前须把确认继续拥有维护权限的员工或角色录入 ERP。同一清单页面仍按原规则限制代理视角、他人和团队数据。
+- 验收版本 2 注册结果和各项授权后再启用相应工作台的校验。Gateway 沿用已有下发字段，新增动作时由子系统发布自己的清单及后端鉴权规则。
