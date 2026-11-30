@@ -1,12 +1,15 @@
 # 子系统 RBAC
 
+注册、更新、停用或接管子系统业务权限前，读 [Gateway 统一权限](central-permissions.md)。
+
 ## 身份、应用准入和业务权限
 
 | 层级 | 归属 | 设计要求 |
 | --- | --- | --- |
 | 员工、岗位和超管来源 | ERP | 全局超管来自当前生效的统一 IAM 授权。部门负责人资格来自当前有效岗位与在职员工账号 ID 的绑定，并映射到明确的应用。岗位交接、离任或空缺后按当前状态裁决。 |
 | 登录、应用准入、凭证 | Gateway | 校验统一会话和应用准入，向目标应用签发受众限定的短时凭证。按契约分别表达全局超管和本应用部门负责人两种资格。缺失、过期或无法核实的资格不授予权限。 |
-| 业务授权、数据范围和审计 | 子系统 | 已接入的子系统按验签结果识别系统超管，在本地维护业务角色、操作权限码、员工授权关系、数据范围和审计。系统超管只由可信上游资格推导。 |
+| 托管业务授权 | Gateway 和 ERP IAM | 已迁移权限由 Gateway 接受登记并签发，ERP IAM 维护角色、岗位、个人授权及审计。业务后端验签并执行数据范围。 |
+| 迁移中的业务授权 | 子系统 | 按应用的迁移阶段维护仍处于本地的授权。系统超管只由可信上游资格推导。 |
 
 全局超管管理各已接入的子系统，部门负责人管理其映射的子系统。普通应用准入只表示可以进入应用。ERP 自有业务数据由 ERP 的业务守卫处理，具体数据获取路径见[跨系统数据获取](data-access.md)。
 
@@ -26,6 +29,6 @@
 
 ## 产品工作台参考
 
-ERP 只读视图 `gateway_read.product_admin_v1` 发布有效 IAM 超管及当前 `supply` 岗位负责人资格，Gateway 将两种来源放在受众为 `product` 的 `product_admin` 中。产品服务验证凭证，在本地维护角色权限、个人授权和学员数据范围，授权保存时核验 Gateway 对本次请求签发的员工复核证明。其他应用沿用相同职责划分及自己约定的凭证字段和数据范围。
+产品报价记录读取试点按 [Gateway 统一权限](central-permissions.md) 接入。未迁移的功能继续沿用产品的本地角色、个人授权和学员数据范围。ERP 只读视图 `gateway_read.product_admin_v1` 发布有效 IAM 超管及当前 `supply` 岗位负责人资格，Gateway 将两种来源放在受众为 `product` 的 `product_admin` 中。产品服务保存本地授权时核验 Gateway 对本次请求签发的员工复核证明。
 
 实现依据见 [saichi-platform 的 `ops/postgres/gateway_product_admin_v1.sql`](https://github.com/zhejiangsaichi/saichi-platform/blob/main/ops/postgres/gateway_product_admin_v1.sql)、[saichi-product-ops 的 `internal/httpapi/product_access.go`](https://github.com/zhejiangsaichi/saichi-product-ops/blob/main/internal/httpapi/product_access.go)。
