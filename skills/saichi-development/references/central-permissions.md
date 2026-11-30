@@ -84,3 +84,21 @@ Gateway 对启用的工作台在转发业务 API 时将 ERP 授权签入 `workbe
 - 财务凭证查看、录入和状态变更可分别授予。工作台入口委派仍为凭证只读。处理台账上已有的凭证时，为该员工同时配置查看和状态变更。
 - 请假和清单勾选继续由工作台使用当前员工身份写入。运营看板仍使用 ERP 判定数据和金额范围。销售清单维护启用统一权限后由 ERP 配置，切换上线前须把确认继续拥有维护权限的员工或角色录入 ERP。同一清单页面仍按原规则限制代理视角、他人和团队数据。
 - 验收版本 2 注册结果和各项授权后再启用相应工作台的校验。Gateway 沿用已有下发字段，新增动作时由子系统发布自己的清单及后端鉴权规则。
+
+## 产品型号和财务费用权限
+
+产品工作台使用版本 4 登记型号权限，财务工作台使用版本 3 登记费用权限。管理员在 **ERP 主站 → 权限中心**（`/permission`）进入对应工作台，分别为角色、岗位或个人授权。清单继续包含已登记的报价和凭证权限。
+
+| ERP 权限树 | 权限码 | 受保护接口 |
+| --- | --- | --- |
+| 产品工作台 | `models:@read:product_ops` | `GET /api/v1/catalog/models`、`GET /api/v1/catalog/series`、`GET /api/v1/catalog/series/:id` |
+| 产品工作台 | `models:@create:product_ops` | `POST /api/v1/catalog/models/create` |
+| 产品工作台 | `models:@update:product_ops` | `POST /api/v1/catalog/models/update` |
+| 产品工作台 | `models:@delete:product_ops` | `POST /api/v1/catalog/models/delete` |
+| 财务工作台 | `expenses:@read:finance_ops` | `GET /api/v1/expenses` |
+| 财务工作台 | `expenses:@create:finance_ops` | `POST /api/v1/expenses/create` |
+| 财务工作台 | `expenses:@update_status:finance_ops` | `POST /api/v1/expenses/status` |
+
+- 产品总览仅向有型号读取权限的账号返回 `modelCount` 和 `seriesCount`。供应商原始价格和系列维护继续由产品工作台的本地权限控制，系列详情仍执行原有的价格脱敏。
+- 财务总览沿用凭证读取条件，其中 `pendingExpenseCount` 还要求费用读取权限。费用状态权限控制审批及确认付款状态的更新。财务入口委派沿用现有范围。
+- 产品型号开关独立于报价。财务费用沿用财务统一权限开关。登记后先在 ERP 核对目录并完成授权，再按 Gateway 协作契约启用鉴权。财务统一权限已启用的环境，可先启动版本 3 实例完成登记，待 ERP 完成费用授权后再将业务流量切到新版。
