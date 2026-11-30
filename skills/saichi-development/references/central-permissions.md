@@ -18,6 +18,8 @@
 
 产品工作台使用产品域名下的 `POST /internal/v1/permission-catalog/register`，请求头为 `Content-Type: application/json` 和 `Authorization: Bearer <应用登记凭据>`。其他子系统迁移时，在 Gateway 和 ERP 登记各自的应用、唯一的 `<name>_ops` 后缀、权限树入口及专用凭据。相同的资源和动作在不同子系统有各自的权限码，例如 `reports:@read:product_ops` 与 `reports:@read:finance_ops`。
 
+财务、人事行政、运营、销售和经营看板在各自的 Gateway 域名下使用同一接口。授权管理员在 **ERP 主站 → 权限中心**（`/permission`）按工作台配置角色、岗位和个人的授权与撤权。ERP 保存业务权限的有效授权，子系统只登记目录并在业务接口执行鉴权。
+
 ```json
 {
   "version": 3,
@@ -50,3 +52,17 @@
 - 每次读取或创建报价重新确认对应权限。目录未登记或依赖异常返回 `503`，已核权且缺权限返回 `403`，无效登录凭证返回 `401`。总览仅向有读取权限的账号展示报价统计。授权和撤权由 ERP 管理，管理员变更后无需重新登录。
 - 验收至少覆盖注册重试、旧版本提交、弃用与停用、已授权和未授权账号、停用账号、跨应用凭证、撤权后同会话重试、鉴权依赖故障和直接访问后端。
 - 报价试点上线先发布 ERP，再发布支持新编码的 Gateway 和产品工作台。确认版本 3 的权限清单已登记，在 ERP 权限中心核对读取和创建的访问人并分别授权，再开启两端试点开关。已有试点报价授权在版本 3 登记时随权限码迁移，权限 ID 保持原值。产品本地权限页在开关启用后隐藏两项报价权限。生产操作参数见 `saichi-gateway/docs/architecture/subsystem-rbac.md`。
+
+## 其他工作台首批接入
+
+| ERP 权限树 | 权限码 | 受保护接口 |
+| --- | --- | --- |
+| 财务工作台 | `vouchers:@read:finance_ops` | `GET /api/v1/vouchers`、`GET /api/v1/dashboard/overview` |
+| 人事行政工作台 | `attendance:exceptions:@submit:manager_ops` | `POST /api/v1/attendance/my-exceptions`、`POST /api/v1/attendance/my-exceptions-with-attachments` |
+| 运营工作台 | `acquisition:dashboard:@read:operation_ops` | `GET /api/v1/dashboards/acquisition/shops`、`GET /api/v1/dashboards/acquisition/view` |
+| 销售工作台 | `worklist:@read:sales_ops` | `GET /api/customers/worklist` |
+| 经营看板 | `sales:dashboard:@read:dashboard_ops` | `GET /api/v1/sales` |
+
+Gateway 对启用的工作台在转发业务 API 时将 ERP 授权签入 `workbench_business_permissions`，例如 `{"worklist:@read:sales_ops":["all"]}`。子系统继续执行员工身份、业务状态、本人或团队范围检查。财务入口委派仍要求 ERP 凭证权限，人事考勤只允许员工为本人提交，经营看板保留账号限制。ERP 未授予本动作返回 `403`，有效权限表缺失时受控接口返回 `503`。
+
+配置顺序和开关见 `saichi-gateway/docs/architecture/subsystem-rbac.md`。高管工作台待上线受保护业务接口后接入。基础工具待业务服务落地后接入。
