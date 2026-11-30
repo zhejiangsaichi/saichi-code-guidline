@@ -4,7 +4,61 @@
 | --- | --- | --- |
 | 当前登录员工的账号和应用准入 | ERP 身份数据与当前会话 | 后端读取 Gateway 签发并验证后的身份上下文。界面展示使用项目现有的同源身份接口。 |
 | 角色授权时供选择的员工账号与姓名 | ERP 在职员工账号 | 复用该应用经 Gateway 鉴权的员工目录，按应用和用途返回最少字段。新接入按产品工作台模式与 Gateway 约定同源接口。 |
-| 员工的部门、岗位、任职和负责人 | ERP 组织主数据 | 一般业务通过 ERP 所属域的接口或受限服务间 RPC 按权限查询。用于签发权限的资格由 ERP 发布给 Gateway，再由 Gateway 写入应用专属的签名凭证。 |
+| 公司员工名单和当前组织树 | ERP 员工账号与当前组织架构、人事在职台账 | 子系统页面按需调用本域 `GET /api/v1/company-directory`。 |
+| 用于授权的任职和负责人资格 | ERP 当前有效岗位与授权 | ERP 向 Gateway 发布资格，Gateway 写入应用专属的签名凭证。业务数据继续按所属域的权限查询。 |
+
+## 公司人员和组织目录
+
+财务、人事行政、运营、产品、销售和经营看板通过顶部「人员与组织」打开本域 `/company-directory`。该页面使用当前工作台会话调用同域 `GET /api/v1/company-directory`，可搜索人员或浏览组织树。子系统自己的人员选择、部门筛选或组织树组件也可以在进入功能时按需调用同一接口。高管工作台待准入启用后接入。
+
+Gateway 校验会话和可执行的应用准入。产品准入使用强制校验模式。Gateway 用服务凭据和绑定应用、员工及会话的 15 秒签名证明向 ERP 读取目录，ERP 验证证明并复核关联的 ERP 会话。只拥有个人面试、人事员工入口或产品学习入口等受限会话时，目录不可访问。成功返回 `200 application/json`，使用 `Cache-Control: private, no-store`。无有效会话返回 `401`，应用拒绝返回 `403`，ERP 不可用、组织尚未就绪或数据超出读取上限返回 `503`。调用方应区分失败与空名单。
+
+```json
+{
+  "members": [
+    {
+      "id": "105",
+      "erp_user_id": "105",
+      "name": "示例员工",
+      "positions": [
+        {"id": "group:g-1:member:erp:procurement", "name": "供应链专员", "position_key": "procurement"}
+      ]
+    },
+    {"id": "hr:example-106", "erp_user_id": null, "name": "示例新同事", "positions": []}
+  ],
+  "org_tree": {
+    "id": "company",
+    "name": "赛齿",
+    "kind": "company",
+    "position_ids": [],
+    "children": [
+      {
+        "id": "department:d-1",
+        "name": "供应链产品部",
+        "kind": "department",
+        "position_ids": ["department:d-1:head:d-1"],
+        "children": [
+          {
+            "id": "group:g-1",
+            "name": "采购组",
+            "kind": "group",
+            "position_ids": ["group:g-1:lead", "group:g-1:member:erp:procurement"],
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- `members` 汇集 ERP 启用的员工账号、人事的有效在职记录，以及 ERP 已排岗且没有账号或台账记录的人员。账号 ID 通过 `erp_user_id` 提供，无启用账号时为 `null`。目录 `id` 分别使用 ERP 账号 ID、`hr:<档案ID>` 或 `org:<组织成员键>`。最后一种标识只用于当前组织目录展示，组织成员更名时可能变化。要记录登录账号或选择授权对象，使用非空的 `erp_user_id`，并由原业务接口复核目标资格。
+- 员工可以有多个 `positions`，涵盖现任岗位、本职、兼任和直接负责的组织节点。`position_key` 是已有 ERP 岗位键，席位和自定义岗位没有此键时为 `null`。`positions[].id` 是组织节点内的岗位 ID，作为不透明字符串使用。同组不同正式岗位有不同 ID。没有正式岗位键的自定义岗位按组织成员记录上的岗位叫法区分。
+- `org_tree` 是递归对象。`kind` 取 `company`、`executive`、`department` 或 `group`。`children` 和 `position_ids` 始终为数组。空缺的负责人岗位保留 ID。用 `members[].positions[].id` 与节点的 `position_ids` 关联，可显示岗位上的员工。只展示人员名单时，直接使用 `members`。
+- 同名账号的判重包含已停用记录。显式绑定的负责人按 ERP 账号 ID 关联。姓名无法唯一核实时，对应的组织岗位保留为空缺，避免把岗位归给另一位同名员工。
+- 目录只提供员工账号 ID、姓名、岗位和组织结构。角色授权、审批、数据范围仍由对应业务守卫按当前权限独立校验。工资、档案、考勤以及历史人员范围使用各自业务接口。页面重开或主动刷新时重新查询当前数据，子系统无需保存一份人员主表。
+
+发布顺序为 ERP 服务接口、Gateway 目录及页面、已启用工作台的导航链接。ERP 读取现有人事台账内部接口。浏览器通过现有同源会话读取目录。
 
 ## 产品工作台现行做法
 
