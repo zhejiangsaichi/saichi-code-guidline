@@ -11,75 +11,19 @@
 - 工作台根权限（例如 `#product_ops`）和工作台委派入口只控制准入。它们使用单独的授权复选框，入口清单不声明数据范围，权限中心不显示范围选择。授权入口时，功能权限仍逐项配置。
 - 只有具体业务操作确实要区分可访问记录时，才为该权限设计和配置数据范围。例如 `training:records:@read:product_ops` 可限制为指定学员。列表、详情、统计、导出和写操作各自按对应权限约束实际记录。ERP 授权、Gateway 下发和业务后端校验使用同一个权限码。
 
-## 权限树层级与菜单对齐
+## 权限树与菜单层级
 
-权限中心展示的权限树必须与目标工作台前端左侧导航（如 `navigation.ts` 与页面注册表）严格对齐，让管理员一眼看清每个功能按钮属于哪个分组板块、哪个具体菜单页面。
-
-### 标准树层级
-
-- **侧边栏含分组板块的工作台（四层）**：`工作台根节点（#<name>_ops）` → `导航分组节点（#<分组>:<name>_ops）` → `菜单页面节点（#<菜单>:<name>_ops）` → `功能动作节点（<资源路径>:@<动作>:<name>_ops）`。
-- **侧边栏无分组板块的工作台（三层）**：`工作台根节点（#<name>_ops）` → `菜单页面节点（#<菜单>:<name>_ops）` → `功能动作节点（<资源路径>:@<动作>:<name>_ops）`。
-
-### 注册红线
-
-1. **禁止跳级平铺动作权限**：所有 `:@` 业务动作节点（含查看、新建、编辑、审批、导出、敏感字段明文查看、员工本人自助提交等）的 `parent` **必须**指向具体的「菜单页面节点」，严禁直接挂在工作台根节点（如 `#manager_ops`、`#finance_ops`）或导航分组节点（如 `#hr:manager_ops`）下。即使某个菜单页面当前只有 1 项受控动作（如「员工采购处理」「薪资发放看板」），也必须先声明菜单页面节点，再将动作挂在其下。
-2. **禁止自造分组或错挂板块**：分组节点和菜单节点的层级归属、展示名称须与工作台左侧导航一致（`description` 写明对应的前端菜单名与路由路径）。严禁编造侧边栏不存在的分组，严禁将 A 分组下的菜单或动作挂到 B 分组下。
-3. **禁止注册空壳菜单节点或拆分第四层页签目录**：无独立 RBAC 动作的公共首页、系统信息页、已废弃的本地权限页，或完全复用 ERP 主站鉴权且本应用内无受控子动作的页面（如人事工作台的「组织架构」「我的面试」），不注册空菜单节点；同一菜单页面内的多个 Tab（如考勤月报、异常、排班规则）统一挂在该菜单页面节点下，在动作 `name` / `description` 中区分页签，不再向下拆 `#` 目录（ERP 单应用目录上限为 `64` 条，含历史 `retired` 条目）。
-4. **跨菜单页面动作归属**：新增独立菜单页须设计各自归属的菜单节点与动作码，不得把多个菜单页的写操作绑死在同一权限码上；迁移期确需跨两个页面复用的存量动作码（如人事台账与电子合同共用的 `hr:ledger:@edit:manager_ops`），挂在主归属菜单节点下，并在 `name` 和 `description` 中注明联动生效的关联页面，不得因此退回挂在分组节点下。
-
-### 编码约束、鉴权语义与存量迁移
-
-- **编码格式约束**：Gateway 与 ERP 按统一正则校验编码主体。导航分组节点与菜单页面节点统一使用 `#<标识>:<name>_ops`（小写字母开头，仅含小写字母、数字、`_`、`-`，**中间禁止写 `:#`**，层级关系完全通过 `parent` 字段表达，且 `#` 节点禁止声明 `scoped: true`）；菜单节点推荐带分组前缀（如 `#hr_attendance:manager_ops`、`#hr_recruit:manager_ops`）避免重名。动作节点使用 `<资源路径>:@<动作>:<name>_ops`（资源路径 1～4 段）。
-- **前端联动与后端校验边界**：`#分组` 与 `#菜单` 节点用于 ERP 权限中心的目录折叠归类、角色/岗位视图按菜单批量全选，以及个人视图勾选动作时自动向上补齐上级入口（`ensureAncestors`）。**子系统后端 API 始终校验具体的 `:@` 动作权限码**，前端侧边栏按页面对应的有效动作权限（或页面准入接口）控制显隐；严禁仅凭 `#分组` / `#菜单` 节点放行受控接口，也严禁在存量目录补齐菜单节点升级时因历史授权尚未补勾中间 `#菜单` 节点而阻断已有动作权限。
-- **存量平铺目录整改**：递增清单 `version`，新增 `#<菜单>:<name>_ops` 节点并将既有 `:@` 动作的 `parent` 改为对应菜单节点。保持动作 `code` 不变即可无损保留全部既有角色、岗位和个人授权；清空子节点引用后的冗余旧分组节点按生命周期依次登记 `deprecated` → `retired`。
-
-### 正反例对照（以人事行政工作台 `saichi-manager-ops` 为例）
-
-- **错误做法（禁止）**：在 `#hr:manager_ops`（「人事」）下未声明任何菜单页面节点，直接平铺员工台账、离职审核、考勤管理、招聘面试及本人考勤提交等 17 个按钮/动作，导致权限树中完全无法分辨权限归属哪个菜单页；同时凭空自造侧边栏不存在的 `#comp:manager_ops`（「薪酬」）顶层分组，并将前端位于「人事」分组下的「员工之家」（`/hr/staff-home`）权限 `admin:staffhome:@*` 错挂到 `#admin:manager_ops`（「行政」）下。
-- **标准结构（对照 `frontend/src/components/layout/navigation.ts` 与 `frontend/src/pages/*/index.tsx`）**：
-
-```text
-#manager_ops（人事行政工作台）
-├─ #hr:manager_ops（人事）
-│  ├─ #hr_ledger:manager_ops（人事员工总台账 · /hr/ledger）
-│  │  ├─ hr:ledger:@view:manager_ops（看员工台账（证件卡号打码））
-│  │  ├─ hr:ledger:@edit:manager_ops（改员工台账、办入离职、电子合同）
-│  │  ├─ hr:ledger:@deleted_view:manager_ops（看已停用员工档案）
-│  │  └─ hr:ledger:@sensitive:manager_ops（看身份证、银行卡、手机号、住址明文）
-│  ├─ #hr_staff_home:manager_ops（员工之家 · /hr/staff-home）
-│  │  ├─ admin:staffhome:@manage:manager_ops（管员工之家）
-│  │  └─ admin:staffhome:@seat_edit:manager_ops（调员工之家座位）
-│  ├─ #hr_depart:manager_ops（离职审核 · /hr/depart）
-│  │  ├─ hr:depart:@hr_approve:manager_ops（人事审核离职单）
-│  │  ├─ hr:depart:@review:manager_ops（副总复核离职单）
-│  │  └─ hr:depart:@approve:manager_ops（办理离职（停登录、移出组织架构、转微信号））
-│  ├─ #hr_recruit:manager_ops（招聘面试 · /hr/recruit）
-│  │  ├─ hr:recruit:@view:manager_ops（看招聘的人，scoped: true）
-│  │  ├─ hr:recruit:@manage:manager_ops（招聘建档、约面、记结果）
-│  │  ├─ hr:recruit:@private:manager_ops（看期望工资、谈薪原文、简历原件）
-│  │  └─ hr:recruit:@decide:manager_ops（招人拍板，scoped: true）
-│  └─ #hr_attendance:manager_ops（考勤管理 · /attendance）
-│     ├─ hr:attendance:@view:manager_ops（看全员考勤）
-│     ├─ hr:attendance:@rule:manager_ops（改考勤规则）
-│     ├─ hr:attendance:@review:manager_ops（复核考勤异常）
-│     ├─ hr:attendance:@settings:manager_ops（考勤设置（排班、节假日、请假））
-│     ├─ attendance:exceptions:@submit:manager_ops（提交本人考勤异常）
-│     └─ attendance:leave:@submit:manager_ops（提交本人请假申请）
-├─ #admin:manager_ops（行政）
-│  ├─ #admin_duty:manager_ops（值班管理 · /duty） → admin:duty:@*
-│  ├─ #admin_purchase:manager_ops（员工采购处理 · /purchase/handle） → admin:purchase:@handle:manager_ops
-│  └─ #admin_library:manager_ops（公司资料库 · /library） → admin:library:@*
-└─ #payroll:manager_ops（工资）
-   ├─ #payroll_sheet:manager_ops（薪资核算 · /payroll/sheet） → payroll:sheet:@*、payroll:gate:@manage:manager_ops
-   ├─ #payroll_payout:manager_ops（薪资发放看板 · /payroll/payout） → payroll:payout:@view:manager_ops
-   └─ #payroll_comp:manager_ops（薪酬方案与激励 · /payroll/compensation） → comp:plan:@edit:manager_ops、comp:bonus:@approve:manager_ops
-```
+- 权限树须与工作台左侧导航一致，按「工作台根（`#<name>_ops`）→ 导航分组（`#<分组>:<name>_ops`，侧边栏有分组时声明）→ 菜单页面（`#<菜单>:<name>_ops`）→ 功能动作（`<资源>:@<动作>:<name>_ops`）」组织；无侧边栏分组则跳过分组层。例如人事工作台须按 `#manager_ops → #hr:manager_ops（人事）→ #hr_attendance:manager_ops（考勤管理）/ #hr_recruit:manager_ops（招聘面试）→ 动作` 挂载，禁止把按钮动作直接平铺在根节点或分组节点下。
+- 分组与菜单节点的名称、归属以真实侧边栏为准（`description` 注明路由），即使单菜单页仅有 1 个受控动作也须建菜单节点；禁止自造侧边栏不存在的分组或跨分组错挂。
+- 无本应用受控动作的页面（公共首页、系统信息页、仅走主站鉴权的页面）不注册空菜单节点；页内多 Tab 在动作名称或说明中区分，不再拆第四层 `#` 目录（单应用目录上限 `64` 条）。新增独立菜单页须用独立动作码；迁移期共用动作码挂主归属菜单下并在说明中注明关联页。
+- 分组码与菜单码统一用 `#<标识>:<name>_ops`（中间不写 `:#`，层级靠 `parent` 表达，禁止设 `scoped: true`）。`#` 节点仅用于权限中心归类、批量勾选与自动补齐上级入口；后端接口只校验具体 `:@` 动作码。
+- 整改存量平铺目录时，递增 `version` 新增菜单节点并把既有动作 `parent` 改指菜单节点（保留原动作 `code` 以继承历史授权），清空子项后的废弃分组依次置 `deprecated`、`retired`。
 
 ## 开发与上线验收
 
-- 为本次变更逐项列出权限码、所属工作台、导航分组、菜单页面（前端路由）、后端路由、数据范围和授权来源。列表、详情、统计、下载和写入按各自的动作检查。前端依据服务端结果显示入口和按钮。
-- 修改对应工作台的版本化清单与后端权限检查，核对前端左侧导航层级、Gateway 的应用后缀校验、签名受众和 ERP 权限项的父节点链（确认动作节点挂在具体菜单页面节点下，而非直接挂在根节点或分组节点下）。首次接入时检查启动登记和重试、未授权请求及撤权后的同会话访问。
-- 发布后打开 ERP 权限中心核对登记结果及树状菜单归属。迁移既有功能时先核对有效授权及现有访问范围，再启用 Gateway 下发和工作台校验。验收记录分别写明已登记的权限、已生效的权限和仍使用原校验的功能。
+- 为本次变更逐项列出权限码、所属工作台、菜单页面、后端路由、数据范围和授权来源。列表、详情、统计、下载和写入按各自的动作检查。前端依据服务端结果显示入口和按钮。
+- 修改对应工作台的版本化清单与后端权限检查，核对前端菜单层级、Gateway 的应用后缀校验、签名受众和 ERP 权限项的父节点。首次接入时检查启动登记和重试、未授权请求及撤权后的同会话访问。
+- 发布后打开 ERP 权限中心核对登记结果和菜单归属。迁移既有功能时先核对有效授权及现有访问范围，再启用 Gateway 下发和工作台校验。验收记录分别写明已登记的权限、已生效的权限和仍使用原校验的功能。
 - 切换前逐项核对现有角色、岗位、个人授权、委派入口和历史默认放行。按员工及操作比较实际范围，明确记录计划改变的访问。验证 ERP 授权和撤权在同一登录会话生效后，关闭子系统的本地授权入口和写接口。
 - 生产切换验收和回滚窗口结束后，移除子系统本地权限配置页面、写入与读取实现、旧权限码映射和开关，并归档历史授权和审计。业务后端继续验证 Gateway 签名、业务记录归属及处理状态。
 
@@ -134,8 +78,6 @@
 ```
 
 成功返回 `200` 和 `{"version": 8, "changed": true}`。同版本同内容重试返回 `changed: false`。应用应核对确认版本。凭据无效返回 `401`，版本冲突返回 `409`，清单格式或条目校验不通过返回 `400` 或 `422`。权限码格式或后缀错误时，Gateway 返回 `422` 与 `invalid_permission_code`，响应的 `required_suffix` 给出本应用后缀。权限服务暂时不可用返回 `503`。
-
-> 下方各节为早期分批接入的历史版本记录（当时曾将动作临时直挂在工作台根或分组节点下）；新增权限或整理目录时一律按上文「权限树层级与菜单对齐」执行，不得再沿用早期平铺挂法。
 
 ## 下发和验收
 
