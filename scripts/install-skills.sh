@@ -7,10 +7,11 @@ source_dir="$repo_root/skills/$skill_name"
 marker=.saichi-code-guidline-managed
 
 case "${1:-all}" in
-  all) target_roots=("$HOME/.agents/skills" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills") ;;
+  all) target_roots=("$HOME/.agents/skills" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills" "$HOME/.gemini/config/skills") ;;
   codex) target_roots=("$HOME/.agents/skills") ;;
   claude) target_roots=("${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills") ;;
-  *) printf '用法：bash scripts/install-skills.sh [all|codex|claude]\n' >&2; exit 2 ;;
+  antigravity) target_roots=("$HOME/.gemini/config/skills") ;;
+  *) printf '用法：bash scripts/install-skills.sh [all|codex|claude|antigravity]\n' >&2; exit 2 ;;
 esac
 
 if [[ ! -f "$source_dir/SKILL.md" ]]; then

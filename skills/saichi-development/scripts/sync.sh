@@ -2,8 +2,8 @@
 set -euo pipefail
 
 case "${1:-all}" in
-  all|codex|claude) tool="${1:-all}" ;;
-  *) printf '用法：bash sync.sh [all|codex|claude]\n' >&2; exit 2 ;;
+  all|codex|claude|antigravity) tool="${1:-all}" ;;
+  *) printf '用法：bash sync.sh [all|codex|claude|antigravity]\n' >&2; exit 2 ;;
 esac
 
 source_repo=zhejiangsaichi/saichi-code-guidline.git

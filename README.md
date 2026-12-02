@@ -1,6 +1,6 @@
 # 赛齿开发规范
 
-赛齿项目统一维护编码、权限、数据、测试与发版规范。Codex 和 Claude Code 使用同一个 [`saichi-development` Skill](skills/saichi-development/SKILL.md)。项目的业务归属、技术栈例外、环境、接口契约和发布门禁由各自仓库维护。
+赛齿项目统一维护编码、权限、数据、测试与发版规范。Codex、Claude Code 和 Antigravity 使用同一个 [`saichi-development` Skill](skills/saichi-development/SKILL.md)。项目的业务归属、技术栈例外、环境、接口契约和发布门禁由各自仓库维护。
 
 ## 一键安装或更新
 
@@ -18,7 +18,7 @@
 )
 ```
 
-命令会克隆最新的 `main`，自动安装两份 Skill，并清理临时克隆。更新时重复执行即可。同名的独立安装会被保留，脚本会报告需要检查的路径。
+命令会克隆最新的 `main`，自动安装三份 Skill，并清理临时克隆。更新时重复执行即可。同名的独立安装会被保留，脚本会报告需要检查的路径。
 
 已配置 GitHub SSH 的成员可以将上述三行 `git` 命令替换为 `git clone --depth 1 --branch main git@github.com:zhejiangsaichi/saichi-code-guidline.git "$saichi_skill_tmp/guidelines"`。
 
@@ -26,20 +26,22 @@
 | --- | --- | --- |
 | Codex | `~/.agents/skills/saichi-development/SKILL.md` | `$saichi-development` |
 | Claude Code | `~/.claude/skills/saichi-development/SKILL.md` | `/saichi-development` |
+| Antigravity | `~/.gemini/config/skills/saichi-development/SKILL.md` | `/saichi-development` |
 
-Claude Code 设置了 `CLAUDE_CONFIG_DIR` 时，脚本使用该目录下的 `skills/`。安装后可在新会话验证，Codex 未显示时重启客户端。安装仅作用于运行命令的电脑或执行环境。团队成员需要各自在所用环境安装。参见 [Codex Skill 文档](https://learn.chatgpt.com/docs/build-skills)和 [Claude Code Skill 文档](https://code.claude.com/docs/en/skills)。
+Claude Code 设置了 `CLAUDE_CONFIG_DIR` 时，脚本使用该目录下的 `skills/`。安装后可在新会话验证，Codex 未显示时重启客户端。安装仅作用于运行命令的电脑或执行环境。团队成员需要各自在所用环境安装。参见 [Codex Skill 文档](https://learn.chatgpt.com/docs/build-skills)、[Claude Code Skill 文档](https://code.claude.com/docs/en/skills)和 [Antigravity Skill 文档](https://antigravity.google/docs/skills)。
 
-已有克隆时，可先将本地检出更新到需要的版本，再从仓库根目录运行 `bash scripts/install-skills.sh`。只装其中一个时使用 `bash scripts/install-skills.sh codex` 或 `bash scripts/install-skills.sh claude`。
+已有克隆时，可先将本地检出更新到需要的版本，再从仓库根目录运行 `bash scripts/install-skills.sh`。只装其中一个时使用 `bash scripts/install-skills.sh codex`、`bash scripts/install-skills.sh claude` 或 `bash scripts/install-skills.sh antigravity`。
 
 ## 协同开发时同步规范
 
-已有旧版 Skill 的同事先重新执行一次上面的安装命令。之后 Codex 和 Claude Code 每个开发、评审或发版任务首次使用 Skill 时，会运行相应的同步命令，读取共享仓库最新 `main`。有更新时刷新当前工具的副本，内容一致时直接使用已安装版本。可以根据末尾输出的 Git 提交号核对版本。
+已有旧版 Skill 的同事先重新执行一次上面的安装命令。之后各工具在每个开发、评审或发版任务首次使用 Skill 时，会运行相应的同步命令，读取共享仓库最新 `main`。有更新时刷新当前工具的副本，内容一致时直接使用已安装版本。可以根据末尾输出的 Git 提交号核对版本。
 
 手动同步也可以使用下面的命令。私有仓库使用现有的 GitHub CLI 登录或 SSH 权限。连接或认证失败时，脚本返回失败并保留本地规范。
 
 ```bash
 bash "$HOME/.agents/skills/saichi-development/scripts/sync.sh" codex
 bash "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/saichi-development/scripts/sync.sh" claude
+bash "$HOME/.gemini/config/skills/saichi-development/scripts/sync.sh" antigravity
 ```
 
 ## 按任务查规范
