@@ -74,6 +74,6 @@ Gateway 校验会话和可执行的应用准入。产品准入使用强制校验
 
 - 从权威源保留稳定账号 ID、岗位 ID 或实体 ID。姓名只用于展示，前端传入的 ID 是待验证的请求参数。需要本地缓存时，写明数据来源、字段、TTL、访问范围和失效规则。授权保存和撤权以当前有效的权威状态为准。
 - 跨系统 API 明确服务间认证、用户上下文、操作权限、分页和响应字段。调用设置超时，区分空结果和依赖失败。读操作可有限重试，可能重复提交的写操作使用幂等键。
-- ERP 所属记录的业务写入通过 ERP 接口处理。确需新增契约时，先从拥有该业务的域定义字段、授权、错误和兼容期，再联调调用端。避免在多个系统维护同一权威记录。
+- ERP 或其他子系统所属记录通过权威域接口访问，严禁跨库直连他方业务库。确需对方系统新增数据接口而当前无法在本仓闭环时，先从拥有该业务的域明确字段、口径、授权和错误码，并使用 `saichi-handoff` Skill 输出跨部门接口协作交接单，待提供方完成接口并回传接口文档后再接入调用端。避免在多个系统维护同一权威记录。
 
 实现依据见 [saichi-gateway 的 `docs/architecture/subsystem-rbac.md`](https://github.com/zhejiangsaichi/saichi-gateway/blob/main/docs/architecture/subsystem-rbac.md)、[saichi-gateway 的 `internal/gateway/product_employee_directory.go`](https://github.com/zhejiangsaichi/saichi-gateway/blob/main/internal/gateway/product_employee_directory.go)、[saichi-product-ops 的 `frontend/src/pages/AccessCenterPage.tsx`](https://github.com/zhejiangsaichi/saichi-product-ops/blob/main/frontend/src/pages/AccessCenterPage.tsx)。

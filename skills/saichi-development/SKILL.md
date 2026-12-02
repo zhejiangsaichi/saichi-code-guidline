@@ -14,6 +14,6 @@ description: 在赛齿 ERP、Gateway 和各工作台实现或评审代码、设�
 - 读取员工、组织或 ERP 所属数据，先读[跨系统数据获取](references/data-access.md)，确认权威源和调用方式。
 - SQL、迁移、缓存、附件、导入或定时任务，读取[数据库与持久化](references/data.md)。
 - 合入主线、镜像交付、回滚或清理分支，读取[合入与 CI/CD](references/release.md)。
-- 遇到无运维权限（环境变量、Secret、K8s/ACK、跨系统开关、授权机器限制）或棘手技术阻塞需专人协助时，禁止仅口头提示找人，立即使用 `saichi-handoff` Skill 推送独立分支、按需建草稿 PR 并输出 Markdown 交接文档。
+- 遇到无运维权限（环境变量、Secret、K8s/ACK、跨系统开关、授权机器限制）、跨子系统缺少业务数据接口，或棘手技术阻塞需专人/他部门协助时，禁止仅口头提示找人，立即使用 `saichi-handoff` Skill 推送独立分支、按需建草稿 PR 并输出 Markdown 交接文档。
 
 交付前核对 diff 与需求，运行目标仓库适用的验证。汇报实际跑过的检查、未验证项和有影响的兼容或部署事项。
