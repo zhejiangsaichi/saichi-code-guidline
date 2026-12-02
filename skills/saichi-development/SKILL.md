@@ -13,6 +13,7 @@ description: 在赛齿 ERP、Gateway 和各工作台实现或评审代码、设�
 - 新增、更新、停用或迁移子系统权限时，先读[Gateway 统一权限](references/central-permissions.md)，默认按菜单页面级最简设计（未明确要求不拆增删改查），核对菜单层级、权限码归属、启动登记、ERP 授权和后端验签。
 - 读取员工、组织或 ERP 所属数据，先读[跨系统数据获取](references/data-access.md)，确认权威源和调用方式。
 - SQL、迁移、缓存、附件、导入或定时任务，读取[数据库与持久化](references/data.md)。
+- 排查慢接口、慢 SQL、页面卡顿、高 CPU/内存占用或设计缓存、分页与前端懒加载方案时，配合使用 `saichi-optimization` Skill。
 - 合入主线、镜像交付、回滚或清理分支，读取[合入与 CI/CD](references/release.md)。
 - 遇到无运维权限（环境变量、Secret、K8s/ACK、跨系统开关、授权机器限制）、跨子系统缺少业务数据接口，或棘手技术阻塞需专人/他部门协助时，禁止仅口头提示找人，立即使用 `saichi-handoff` Skill 推送独立分支、按需建草稿 PR 并输出 Markdown 交接文档。
 

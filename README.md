@@ -1,6 +1,6 @@
 # 赛齿开发规范
 
-赛齿项目统一维护编码、权限、数据、测试、发版与协同交接规范。Codex、Claude Code 和 Antigravity 共用本仓库的 [`saichi-development` Skill](skills/saichi-development/SKILL.md)（开发与发版规范）和 [`saichi-handoff` Skill](skills/saichi-handoff/SKILL.md)（无运维权限或疑难卡点协同交接）。项目的业务归属、技术栈例外、环境、接口契约和发布门禁由各自仓库维护。
+赛齿项目统一维护编码、权限、数据、性能优化、测试、发版与协同交接规范。Codex、Claude Code 和 Antigravity 共用本仓库的 [`saichi-development` Skill](skills/saichi-development/SKILL.md)（开发与发版规范）、[`saichi-optimization` Skill](skills/saichi-optimization/SKILL.md)（网站与后端性能优化）和 [`saichi-handoff` Skill](skills/saichi-handoff/SKILL.md)（无运维权限、跨部门接口或疑难卡点协同交接）。项目的业务归属、技术栈例外、环境、接口契约和发布门禁由各自仓库维护。
 
 ## 一键安装或更新
 
@@ -24,9 +24,9 @@
 
 | 工具 | 默认安装目录 | 在会话中调用 |
 | --- | --- | --- |
-| Codex | `~/.agents/skills/<skill-name>/SKILL.md` | `$saichi-development` / `$saichi-handoff` |
-| Claude Code | `~/.claude/skills/<skill-name>/SKILL.md` | `/saichi-development` / `/saichi-handoff` |
-| Antigravity | `~/.gemini/config/skills/<skill-name>/SKILL.md` | `/saichi-development` / `/saichi-handoff` |
+| Codex | `~/.agents/skills/<skill-name>/SKILL.md` | `$saichi-development` / `$saichi-optimization` / `$saichi-handoff` |
+| Claude Code | `~/.claude/skills/<skill-name>/SKILL.md` | `/saichi-development` / `/saichi-optimization` / `/saichi-handoff` |
+| Antigravity | `~/.gemini/config/skills/<skill-name>/SKILL.md` | `/saichi-development` / `/saichi-optimization` / `/saichi-handoff` |
 
 Claude Code 设置了 `CLAUDE_CONFIG_DIR` 时，脚本使用该目录下的 `skills/`。安装后可在新会话验证，Codex 未显示时重启客户端。安装仅作用于运行命令的电脑或执行环境。团队成员需要各自在所用环境安装。参见 [Codex Skill 文档](https://learn.chatgpt.com/docs/build-skills)、[Claude Code Skill 文档](https://code.claude.com/docs/en/skills)和 [Antigravity Skill 文档](https://antigravity.google/docs/skills)。
 
@@ -52,6 +52,7 @@ bash "$HOME/.gemini/config/skills/saichi-development/scripts/sync.sh" antigravit
 | 加菜单、改角色、配置审批人或设置例外权限 | [子系统 RBAC](skills/saichi-development/references/authorization.md) |
 | 读取员工、组织或 ERP 业务数据 | [跨系统数据获取](skills/saichi-development/references/data-access.md) |
 | 写 SQL、迁移、缓存、上传或调度 | [数据库与持久化](skills/saichi-development/references/data.md) |
+| 排查慢接口/慢 SQL、治理卡顿、优化缓存与前端懒加载 | [赛齿网站性能优化](skills/saichi-optimization/SKILL.md) |
 | 合入 main、GitHub Actions 自动交付、回滚或清理分支 | [合入与 CI/CD](skills/saichi-development/references/release.md) |
 | 缺运维权限、跨部门缺数据接口或遇技术卡点需协同 | [赛齿协同交接](skills/saichi-handoff/SKILL.md) |
 
