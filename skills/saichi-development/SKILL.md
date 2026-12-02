@@ -15,6 +15,7 @@ description: 在赛齿 ERP、Gateway 和各工作台实现或评审代码、设�
 - SQL、迁移、缓存、附件、导入或定时任务，读取[数据库与持久化](references/data.md)。
 - 排查慢接口、慢 SQL、页面卡顿、高 CPU/内存占用或设计缓存、分页与前端懒加载方案时，配合使用 `saichi-optimization` Skill。
 - 合入主线、镜像交付、回滚或清理分支，读取[合入与 CI/CD](references/release.md)。
+- **上线合并前强制独立 Code Review**：编码与本地测试完成后、合入 `main`（或推送合并）前，必须新开**无任何历史上下文的全新 Subagent**，按 `code-review` Skill 对当前分支（默认对比 `origin/main...HEAD`）执行评审；评审完成后对指出的必要问题自动修复、重跑验证并重新提交，通过后才允许合入。
 - 遇到无运维权限（环境变量、Secret、K8s/ACK、跨系统开关、授权机器限制）、跨子系统缺少业务数据接口，或棘手技术阻塞需专人/他部门协助时，禁止仅口头提示找人，立即使用 `saichi-handoff` Skill 推送独立分支、按需建草稿 PR 并输出 Markdown 交接文档。
 
-交付前核对 diff 与需求，运行目标仓库适用的验证。汇报实际跑过的检查、未验证项和有影响的兼容或部署事项。
+交付前核对 diff 与需求，运行目标仓库适用的验证与无上下文独立 Subagent `code-review`。汇报实际跑过的检查、Code Review 处理结果、未验证项和有影响的兼容或部署事项。
