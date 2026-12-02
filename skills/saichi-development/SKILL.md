@@ -11,7 +11,7 @@ description: 在赛齿 ERP、Gateway 和各工作台实现或评审代码、设�
 - 代码设计、Go、React、HTTP 接口与测试，读取[开发与验证](references/development.md)。
 - 角色、菜单、受限 API、数据范围、组织映射或凭证，读取[子系统 RBAC](references/authorization.md)。按其中的入口核对 ERP、Gateway 与目标服务。
 - 新增、更新、停用或迁移子系统权限时，先读[Gateway 统一权限](references/central-permissions.md)，默认按菜单页面级最简设计（未明确要求不拆增删改查），核对菜单层级、权限码归属、启动登记、ERP 授权和后端验签。
-- 读取员工、组织或 ERP 所属数据，先读[跨系统数据获取](references/data-access.md)，确认权威源和调用方式。
+- 读取员工、组织、ERP 所属数据或编写系统间内网 `/rpc` 接口，先读[跨系统数据获取](references/data-access.md)，确认权威源、内网隔离与 `X-Saichi-User-ID` 透传规则。
 - SQL、迁移、缓存、附件、导入或定时任务，读取[数据库与持久化](references/data.md)。
 - 排查慢接口、慢 SQL、页面卡顿、高 CPU/内存占用或设计缓存、分页与前端懒加载方案时，配合使用 `saichi-optimization` Skill。
 - 合入主线、镜像交付、回滚或清理分支，读取[合入与 CI/CD](references/release.md)。

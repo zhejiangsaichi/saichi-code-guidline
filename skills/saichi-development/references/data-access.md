@@ -70,10 +70,19 @@ Gateway 校验会话和可执行的应用准入。产品准入使用强制校验
 
 产品的现有目录接口限定在产品应用路由及其超管权限内。其他应用接入时使用自己的应用标识、授权条件和契约，优先复用 Gateway 的员工目录能力。新增数据源由 ERP 和 Gateway 确认最小只读接口或读视图。子系统的业务数据库账号只访问本项目数据。
 
+## 内网数据流通与 `/rpc` 接口规范
+
+- **统一路由前缀**：所有供系统间内部调用的接口统一以 `/rpc` 开头（如 `/rpc/<模块>/v1/...`），与面向浏览器前端的 `/api/...` 严格分离。
+- **公网隔离与拒绝访问**：无需公网访问的 `/rpc/*` 接口严禁暴露到公网。调用仅走集群内 Service（ClusterIP）或 VPC 私网地址；公网网关/边缘代理不得转发外部 `/rpc/*` 请求，服务端对来自公网入口的非内网请求一律直接拒绝（返回 `403` 或 `404`）。
+- **内网默认免验签**：在确保仅限受控内网可达、公网已阻断的前提下，内网 `/rpc` 数据流通默认无需额外签名或独立服务 Token，直接内网调用即可（已有明确安全契约的存量接口按原规则兼容演进）。
+- **按触发方式控制用户权限**：
+  - **用户操作触发（手动/在线请求）**：若目标数据需按员工权限或数据范围过滤，遵循当前登录用户权限——上游后端在验签确认当前用户身份后，发起 `/rpc` 请求时自动在 Header 显式附加 `X-Saichi-User-ID: <user_id>`（严禁直接透传浏览器请求头，须由后端用已认证 `user_id` 覆盖写入），下游按该 `user_id` 判定角色与数据范围；受用户权限约束的 `/rpc` 接口缺此 Header 时拒绝访问。
+  - **非手动触发（定时任务 / 后台同步）**：无用户会话的定时任务或系统级批处理调用内网 `/rpc` 接口时，默认无需用户鉴权，依靠严格的内网访问限制保障安全（可附带 `X-Saichi-Caller` 标识调用方服务用于日志追踪）。
+
 ## 业务接口约定
 
 - 从权威源保留稳定账号 ID、岗位 ID 或实体 ID。姓名只用于展示，前端传入的 ID 是待验证的请求参数。需要本地缓存时，写明数据来源、字段、TTL、访问范围和失效规则。授权保存和撤权以当前有效的权威状态为准。
-- 跨系统 API 明确服务间认证、用户上下文、操作权限、分页和响应字段。调用设置超时，区分空结果和依赖失败。读操作可有限重试，可能重复提交的写操作使用幂等键。
-- ERP 或其他子系统所属记录通过权威域接口访问，严禁跨库直连他方业务库。确需对方系统新增数据接口而当前无法在本仓闭环时，先从拥有该业务的域明确字段、口径、授权和错误码，并使用 `saichi-handoff` Skill 输出跨部门接口协作交接单，待提供方完成接口并回传接口文档后再接入调用端。避免在多个系统维护同一权威记录。
+- 跨系统 `/rpc` 调用明确是否需要透传 `X-Saichi-User-ID`、分页上限和响应字段。调用设置超时，区分空结果和依赖失败。读操作可有限重试，可能重复提交的写操作使用幂等键。
+- ERP 或其他子系统所属记录通过权威域 `/rpc` 接口访问，严禁跨库直连他方业务库。确需对方系统新增数据接口而当前无法在本仓闭环时，先从拥有该业务的域明确字段、口径、授权和错误码，并使用 `saichi-handoff` Skill 输出跨部门接口协作交接单，待提供方完成接口并回传接口文档后再接入调用端。避免在多个系统维护同一权威记录。
 
 实现依据见 [saichi-gateway 的 `docs/architecture/subsystem-rbac.md`](https://github.com/zhejiangsaichi/saichi-gateway/blob/main/docs/architecture/subsystem-rbac.md)、[saichi-gateway 的 `internal/gateway/product_employee_directory.go`](https://github.com/zhejiangsaichi/saichi-gateway/blob/main/internal/gateway/product_employee_directory.go)、[saichi-product-ops 的 `frontend/src/pages/AccessCenterPage.tsx`](https://github.com/zhejiangsaichi/saichi-product-ops/blob/main/frontend/src/pages/AccessCenterPage.tsx)。
