@@ -1,6 +1,6 @@
 # 赛齿开发规范
 
-赛齿项目统一维护编码、权限、数据、测试与发版规范。Codex、Claude Code 和 Antigravity 使用同一个 [`saichi-development` Skill](skills/saichi-development/SKILL.md)。项目的业务归属、技术栈例外、环境、接口契约和发布门禁由各自仓库维护。
+赛齿项目统一维护编码、权限、数据、测试、发版与协同交接规范。Codex、Claude Code 和 Antigravity 共用本仓库的 [`saichi-development` Skill](skills/saichi-development/SKILL.md)（开发与发版规范）和 [`saichi-handoff` Skill](skills/saichi-handoff/SKILL.md)（无运维权限或疑难卡点协同交接）。项目的业务归属、技术栈例外、环境、接口契约和发布门禁由各自仓库维护。
 
 ## 一键安装或更新
 
@@ -22,11 +22,11 @@
 
 已配置 GitHub SSH 的成员可以将上述三行 `git` 命令替换为 `git clone --depth 1 --branch main git@github.com:zhejiangsaichi/saichi-code-guidline.git "$saichi_skill_tmp/guidelines"`。
 
-| 工具 | 默认安装路径 | 在会话中调用 |
+| 工具 | 默认安装目录 | 在会话中调用 |
 | --- | --- | --- |
-| Codex | `~/.agents/skills/saichi-development/SKILL.md` | `$saichi-development` |
-| Claude Code | `~/.claude/skills/saichi-development/SKILL.md` | `/saichi-development` |
-| Antigravity | `~/.gemini/config/skills/saichi-development/SKILL.md` | `/saichi-development` |
+| Codex | `~/.agents/skills/<skill-name>/SKILL.md` | `$saichi-development` / `$saichi-handoff` |
+| Claude Code | `~/.claude/skills/<skill-name>/SKILL.md` | `/saichi-development` / `/saichi-handoff` |
+| Antigravity | `~/.gemini/config/skills/<skill-name>/SKILL.md` | `/saichi-development` / `/saichi-handoff` |
 
 Claude Code 设置了 `CLAUDE_CONFIG_DIR` 时，脚本使用该目录下的 `skills/`。安装后可在新会话验证，Codex 未显示时重启客户端。安装仅作用于运行命令的电脑或执行环境。团队成员需要各自在所用环境安装。参见 [Codex Skill 文档](https://learn.chatgpt.com/docs/build-skills)、[Claude Code Skill 文档](https://code.claude.com/docs/en/skills)和 [Antigravity Skill 文档](https://antigravity.google/docs/skills)。
 
@@ -53,6 +53,7 @@ bash "$HOME/.gemini/config/skills/saichi-development/scripts/sync.sh" antigravit
 | 读取员工、组织或 ERP 业务数据 | [跨系统数据获取](skills/saichi-development/references/data-access.md) |
 | 写 SQL、迁移、缓存、上传或调度 | [数据库与持久化](skills/saichi-development/references/data.md) |
 | 合入 main、GitHub Actions 自动交付、回滚或清理分支 | [合入与 CI/CD](skills/saichi-development/references/release.md) |
+| 缺运维/环境变量权限或遇技术卡点需负责人协同 | [赛齿协同交接](skills/saichi-handoff/SKILL.md) |
 
 交给 Agent 开发时写明业务场景、操作人和期望结果。验收时沿实际入口操作一次，核对结果保存、权限边界及失败反馈，同时查看 Agent 报告中实际运行的检查。子系统常规改动满足合入条件时可快进合入 `main`。合入已有 PR 后清理已合并且无人使用的任务分支。
 

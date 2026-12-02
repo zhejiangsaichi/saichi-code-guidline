@@ -2,8 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-skill_name=saichi-development
-source_dir="$repo_root/skills/$skill_name"
+skills_root="$repo_root/skills"
 marker=.saichi-code-guidline-managed
 
 case "${1:-all}" in
@@ -14,8 +13,15 @@ case "${1:-all}" in
   *) printf '用法：bash scripts/install-skills.sh [all|codex|claude|antigravity]\n' >&2; exit 2 ;;
 esac
 
-if [[ ! -f "$source_dir/SKILL.md" ]]; then
-  printf '找不到 Skill 源文件：%s/SKILL.md\n' "$source_dir" >&2
+skill_dirs=()
+for dir in "$skills_root"/*; do
+  if [[ -d "$dir" && -f "$dir/SKILL.md" ]]; then
+    skill_dirs+=("$dir")
+  fi
+done
+
+if [[ "${#skill_dirs[@]}" -eq 0 ]]; then
+  printf '找不到任何 Skill 源文件：%s/*/SKILL.md\n' "$skills_root" >&2
   exit 1
 fi
 
@@ -29,15 +35,19 @@ check_destination() {
 }
 
 for target_root in "${target_roots[@]}"; do
-  check_destination "$target_root/$skill_name"
+  for source_dir in "${skill_dirs[@]}"; do
+    check_destination "$target_root/$(basename "$source_dir")"
+  done
 done
 
 install_skill() (
   target_root="$1"
+  source_dir="$2"
+  skill_name="$(basename "$source_dir")"
   destination="$target_root/$skill_name"
   mkdir -p -- "$target_root"
 
-  lock="$target_root/.saichi-development.lock"
+  lock="$target_root/.${skill_name}.lock"
   for attempt in {1..10}; do
     if mkdir -- "$lock" 2>/dev/null; then
       break
@@ -69,7 +79,7 @@ install_skill() (
     exit 0
   fi
 
-  staging="$(mktemp -d "$target_root/.saichi-development.XXXXXX")"
+  staging="$(mktemp -d "$target_root/.${skill_name}.XXXXXX")"
   cp -R -- "$source_dir" "$staging/new"
   touch -- "$staging/new/$marker"
 
@@ -82,5 +92,7 @@ install_skill() (
 )
 
 for target_root in "${target_roots[@]}"; do
-  install_skill "$target_root"
+  for source_dir in "${skill_dirs[@]}"; do
+    install_skill "$target_root" "$source_dir"
+  done
 done
