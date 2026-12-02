@@ -29,6 +29,6 @@
 
 ## 产品工作台参考
 
-产品报价记录的查看和新建按 [Gateway 统一权限](central-permissions.md) 接入。未迁移的功能继续沿用产品的本地角色、个人授权和学员数据范围。ERP 只读视图 `gateway_read.product_admin_v1` 发布有效 IAM 超管及当前 `supply` 岗位负责人资格，Gateway 将两种来源放在受众为 `product` 的 `product_admin` 中。产品服务保存本地授权时核验 Gateway 对本次请求签发的员工复核证明。
+产品报价记录的查看和新建按 [Gateway 统一权限](central-permissions.md) 接入。未迁移的功能继续沿用产品的本地角色、个人授权和学员数据范围。ERP 只读视图 `gateway_read.product_admin_v1` 发布有效 IAM 超管及当前 `supply`（供应链部）与 `tech`（产品部）岗位负责人资格，Gateway 将两种来源放在受众为 `product` 的 `product_admin` 中。产品服务保存本地授权时核验 Gateway 对本次请求签发的员工复核证明。所有组织席位延伸与交接协同规则须同时遵守 [组织架构唯一延伸铁律](org-authority.md)。
 
 实现依据见 [saichi-platform 的 `ops/postgres/gateway_product_admin_v1.sql`](https://github.com/zhejiangsaichi/saichi-platform/blob/main/ops/postgres/gateway_product_admin_v1.sql)、[saichi-product-ops 的 `internal/httpapi/product_access.go`](https://github.com/zhejiangsaichi/saichi-product-ops/blob/main/internal/httpapi/product_access.go)。
