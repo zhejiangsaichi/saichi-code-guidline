@@ -5,7 +5,7 @@ description: 在赛齿 ERP、Gateway 和各工作台实现或评审代码、设�
 
 # 赛齿开发规范
 
-- 每个开发、评审或发版任务首次使用本 Skill 时，先用 Bash 运行与本文件同目录下的 `scripts/sync.sh`，Codex 传 `codex`，Claude Code 传 `claude`，Antigravity 传 `antigravity`。成功后重新读取已安装的 `SKILL.md` 和该任务的规范。同步失败时明确告知用户当前读取的是本地版本，按项目规定处理依赖最新规范的操作。
+- 每个开发、评审或发版任务首次使用本 Skill 时，用 Bash 运行同目录的 `scripts/sync.sh` 更新整个 Skill 仓库。Codex 传 `codex`，Claude Code 传 `claude`，Antigravity 传 `antigravity`。成功后重读 `SKILL.md` 和本次任务的规范。同步失败时告知用户当前读取的是本地版本，按项目规定处理依赖最新规范的操作。
 - 开工先读目标仓库的 `AGENTS.md` 及其引用，确认业务归属、验收目标和现有实现。现有技术栈、跨仓契约及发布门禁按对应仓库执行。
 - **凡涉及部门、小组、岗位、负责人、上下级审批、团队范围或人员下拉名单的页面与接口，必读并严格遵守[组织架构唯一延伸铁律](references/org-authority.md)**：一律从组织架构权威源按 `user_id` 延伸，严禁自建孤立名单、严禁写死真人员工姓名或部门数量，调岗变动必须自动联动或显式提示待确认。
 - 代码设计、Go、React、HTTP 接口与测试，读取[开发与验证](references/development.md)。

@@ -4,23 +4,26 @@
 
 ## 一键安装或更新
 
-准备 Git、GitHub CLI 和对此私有仓库有读取权限的 GitHub 账号。首次使用先运行 `gh auth login`。在 macOS / Linux 的终端或 Windows 的 **Git Bash** 中整段执行。
+安装使用 Git 和匿名 HTTPS。在 macOS / Linux 的终端或已启用原生符号链接的 Windows **Git Bash** 中执行。
 
 ```bash
 (
   set -e
-  saichi_skill_tmp="$(mktemp -d)"
-  trap 'rm -rf -- "$saichi_skill_tmp"' EXIT
-  git -c 'credential.https://github.com.helper=' \
-    -c 'credential.https://github.com.helper=!gh auth git-credential' \
-    clone --depth 1 --branch main https://github.com/zhejiangsaichi/saichi-code-guidline.git "$saichi_skill_tmp/guidelines"
-  bash "$saichi_skill_tmp/guidelines/scripts/install-skills.sh"
+  saichi_skill_repo="$HOME/.local/share/saichi-code-guidline"
+  if [[ ! -L "$saichi_skill_repo" && -f "$saichi_skill_repo/scripts/install-skills.sh" ]]; then
+    bash "$saichi_skill_repo/scripts/install-skills.sh" all --update
+  else
+    saichi_skill_tmp="$(mktemp -d)"
+    trap 'rm -rf -- "$saichi_skill_tmp"' EXIT
+    # 显式指定 HTTPS，避免 Git URL 重写切换协议。
+    GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=https git -c credential.helper= \
+      clone --branch main https::https://github.com/zhejiangsaichi/saichi-code-guidline.git "$saichi_skill_tmp/guidelines"
+    bash "$saichi_skill_tmp/guidelines/scripts/install-skills.sh" all
+  fi
 )
 ```
 
-命令会克隆最新的 `main`，自动安装三份 Skill，并清理临时克隆。更新时重复执行即可。同名的独立安装会被保留，脚本会报告需要检查的路径。
-
-已配置 GitHub SSH 的成员可以将上述三行 `git` 命令替换为 `git clone --depth 1 --branch main git@github.com:zhejiangsaichi/saichi-code-guidline.git "$saichi_skill_tmp/guidelines"`。
+三个工具通过符号链接共享 `~/.local/share/saichi-code-guidline` 这一份 Git 仓库。新版安装器会备份旧版受管理的 Skill 副本，再创建链接。遇到同名独立安装时，脚本会报告路径并保留原安装。
 
 | 工具 | 默认安装目录 | 在会话中调用 |
 | --- | --- | --- |
@@ -30,13 +33,15 @@
 
 Claude Code 设置了 `CLAUDE_CONFIG_DIR` 时，脚本使用该目录下的 `skills/`。安装后可在新会话验证，Codex 未显示时重启客户端。安装仅作用于运行命令的电脑或执行环境。团队成员需要各自在所用环境安装。参见 [Codex Skill 文档](https://learn.chatgpt.com/docs/build-skills)、[Claude Code Skill 文档](https://code.claude.com/docs/en/skills)和 [Antigravity Skill 文档](https://antigravity.google/docs/skills)。
 
-已有克隆时，可先将本地检出更新到需要的版本，再从仓库根目录运行 `bash scripts/install-skills.sh`。只装其中一个时使用 `bash scripts/install-skills.sh codex`、`bash scripts/install-skills.sh claude` 或 `bash scripts/install-skills.sh antigravity`。
+只安装一个工具时，将安装命令里的 `all` 替换为 `codex`、`claude` 或 `antigravity`。
+
+已经有本地检出时，可切到所需提交，从仓库根目录执行 `bash scripts/install-skills.sh`。首次安装以该提交初始化共享仓库，之后各工具共用同一份检出。
 
 ## 协同开发时同步规范
 
-已有旧版 Skill 的同事先重新执行一次上面的安装命令。之后各工具在每个开发、评审或发版任务首次使用 Skill 时，会运行相应的同步命令，读取共享仓库最新 `main`。有更新时刷新当前工具的副本，内容一致时直接使用已安装版本。可以根据末尾输出的 Git 提交号核对版本。
+已有旧版 Skill 的同事可先运行一次上面的安装命令完成迁移。同步时，脚本从当前 Skill 所在的 Git 仓库执行 `git pull --rebase`，整仓更新 README、规范和脚本，再补齐指定工具中新加入的 Skill 链接。可以根据末尾输出的 Git 提交号核对版本。
 
-手动同步也可以使用下面的命令。私有仓库使用现有的 GitHub CLI 登录或 SSH 权限。连接或认证失败时，脚本返回失败并保留本地规范。
+手动同步可使用下面的命令。拉取失败时可继续读取已检出的版本。
 
 ```bash
 bash "$HOME/.agents/skills/saichi-development/scripts/sync.sh" codex
