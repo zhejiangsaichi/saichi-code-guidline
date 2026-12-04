@@ -2,7 +2,7 @@
 
 ## GitHub Actions 自动交付
 
-- 日常交付以代码进入 GitHub `main` 为触发点。已迁移 ACK 子系统的镜像发布工作流仅构建并上传镜像，由 ACR 触发部署服务执行滚动更新。ERP 发布按 `saichi-platform` 的 `docs/release-validation.md` 执行。
+- 日常交付以代码进入 GitHub `main` 为触发点。采用 ACR 回调部署的 ACK 子系统应将镜像发布工作流限定为构建和上传，由 ACR 触发部署服务执行滚动更新。ERP 发布按 `saichi-platform` 的 `docs/release-validation.md` 执行。
 - 镜像与部署目标以仓库 `.github/workflows/` 和发布手册为准。环境需要审批或尚未启用自动部署时，通过 GitHub Actions 的既有流程处理。发布凭据由 GitHub Secrets 或部署环境管理。
 
 ## 合入 main
