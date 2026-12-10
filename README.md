@@ -53,7 +53,7 @@ bash "$HOME/.gemini/config/skills/saichi-development/scripts/sync.sh" antigravit
 
 | 任务 | 对应规范 |
 | --- | --- |
-| 写 Go 或 React、改接口、补测试 | [开发与验证](skills/saichi-development/references/development.md) |
+| 开发工作台新功能、迁移前端、设计代码、写 Go 或 React、改 HTTP 接口、补测试 | [开发与验证](skills/saichi-development/references/development.md) |
 | 加菜单、改角色、配置审批人或设置例外权限 | [子系统 RBAC](skills/saichi-development/references/authorization.md) |
 | 读取跨系统数据或编写内网 `/rpc` 接口 | [跨系统数据获取](skills/saichi-development/references/data-access.md) |
 | 写 SQL、迁移、缓存、上传或调度 | [数据库与持久化](skills/saichi-development/references/data.md) |

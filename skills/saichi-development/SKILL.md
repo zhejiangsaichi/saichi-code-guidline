@@ -8,7 +8,7 @@ description: 在赛齿 ERP、Gateway 和各工作台实现或评审代码、设�
 - 每个开发、评审或发版任务首次使用本 Skill 时，用 Bash 运行同目录的 `scripts/sync.sh` 更新整个 Skill 仓库。Codex 传 `codex`，Claude Code 传 `claude`，Antigravity 传 `antigravity`。成功后重读 `SKILL.md` 和本次任务的规范。同步失败时告知用户当前读取的是本地版本，按项目规定处理依赖最新规范的操作。
 - 开工先读目标仓库的 `AGENTS.md` 及其引用，确认业务归属、验收目标和现有实现。现有技术栈、跨仓契约及发布门禁按对应仓库执行。
 - **凡涉及部门、小组、岗位、负责人、上下级审批、团队范围或人员下拉名单的页面与接口，必读并严格遵守[组织架构唯一延伸铁律](references/org-authority.md)**：一律从组织架构权威源按 `user_id` 延伸，严禁自建孤立名单、严禁写死真人员工姓名或部门数量，调岗变动必须自动联动或显式提示待确认。
-- 代码设计、Go、React、HTTP 接口与测试，读取[开发与验证](references/development.md)。
+- 工作台新功能、前端迁移、代码设计、Go、React、HTTP 接口与测试，读取[开发与验证](references/development.md)。
 - 角色、菜单、受限 API、数据范围、组织映射或凭证，读取[子系统 RBAC](references/authorization.md)。按其中的入口核对 ERP、Gateway 与目标服务。
 - 新增、更新、停用或迁移子系统权限时，先读[Gateway 统一权限](references/central-permissions.md)，默认按菜单页面级最简设计（未明确要求不拆增删改查），核对菜单层级、权限码归属、启动登记、ERP 授权和后端验签。
 - 读取员工、组织、ERP 所属数据或编写系统间内网 `/rpc` 接口，先读[跨系统数据获取](references/data-access.md)，确认权威源、内网隔离与 `X-Saichi-User-ID` 透传规则。
