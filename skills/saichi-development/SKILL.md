@@ -11,7 +11,8 @@ description: 在赛齿 ERP、Gateway 和各工作台实现或评审代码、设�
 - 工作台新功能、前端迁移、代码设计、Go、React、HTTP 接口与测试，读取[开发与验证](references/development.md)。
 - **禁止在代码中提权。** 严禁按写死的员工姓名、工号、账号 ID 等标识授予角色、绕过鉴权或扩大数据范围。前后端、SQL、脚本、配置和环境变量均不得维护授权白名单。个人及临时授权也须通过 RBAC 管理页面办理，逐项可查、可撤销、可审计。评审发现违规必须阻止合入，详见[子系统 RBAC](references/authorization.md)。
 - 角色、菜单、受限 API、数据范围、组织映射或凭证，读取[子系统 RBAC](references/authorization.md)。按其中的入口核对 ERP、Gateway 与目标服务。
-- 新增、更新、停用或迁移子系统权限时，先读[Gateway 统一权限](references/central-permissions.md)，默认按菜单页面级最简设计（未明确要求不拆增删改查），核对菜单层级、权限码归属、启动登记、ERP 授权和后端验签。
+- **收到授权需求时优先推荐 RBAC。** 先复用已有权限码，缺少时再注册。默认推荐统一授权。独立工作台可选择[独立授权](references/authorization.md#独立授权)，由负责人在本工作台权限页为指定用户配置页面或操作权限，工作台独立数据库保存授权与审计。
+- 新增、更新、停用或迁移子系统权限时，先读[Gateway 统一权限](references/central-permissions.md)，默认按菜单页面级最简设计（未明确要求不拆增删改查），核对菜单层级和权限归属。启动登记、ERP 授权和 Gateway 权限下发适用于统一托管，独立授权按本地 RBAC 执行。
 - 读取员工、组织、ERP 所属数据或编写系统间内网 `/rpc` 接口，先读[跨系统数据获取](references/data-access.md)，确认权威源、内网隔离与 `X-Saichi-User-ID` 透传规则。
 - SQL、迁移、缓存、附件、导入或定时任务，读取[数据库与持久化](references/data.md)。
 - 排查慢接口、慢 SQL、页面卡顿、高 CPU/内存占用或设计缓存、分页与前端懒加载方案时，配合使用 `saichi-optimization` Skill。
