@@ -2,6 +2,7 @@
 
 ## GitHub Actions 自动交付
 
+- 赛齿私有仓库的新增工作流，以及现有工作流迁移时，统一使用组织自托管 runner 池，配置 `runs-on: [self-hosted, linux, ARM64, saichi-mac-pool]`。构建或发布镜像时保留部署目标所需的平台，例如 `linux/amd64`。需要专用架构、权限或部署环境的任务继续选择对应的自托管 runner。公开仓库的工作流和运行外部 fork 提交代码的任务使用 GitHub 托管 runner。
 - 日常交付以代码进入 GitHub `main` 为触发点。采用 ACR 回调部署的 ACK 子系统应将镜像发布工作流限定为构建和上传，由 ACR 触发部署服务执行滚动更新。ERP 发布按 `saichi-platform` 的 `docs/release-validation.md` 执行。
 - 镜像与部署目标以仓库 `.github/workflows/` 和发布手册为准。环境需要审批或尚未启用自动部署时，通过 GitHub Actions 的既有流程处理。发布凭据由 GitHub Secrets 或部署环境管理。
 
